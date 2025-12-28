@@ -1,0 +1,17 @@
+{
+  "state": {
+    "user": {
+      "id": 1,
+      "email": "admin@catering.com",
+      "first_name": "Admin",
+      "last_name": "User",
+      "role": "admin",
+      "phone": "1234567890",
+      "is_active": true
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc1NDkxNzI5OSwianRpIjoiYTE0MTgwZTctYjhjMy00NDRlLTgzNmEtYjA0ZDA3Y2U0ZjljIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6MSwibmJmIjoxNzU0OTE3Mjk5LCJleHAiOjE3NTc1MDkyOTl9.FP5tvJDzubj7LTYQdxO1FXuCY1XkxyzswsWPF-rDVKw",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc1NDkxNzI5OSwianRpIjoiNjdhNTg0ZDAtMDk1Ny00ZTJkLWIxYTAtN2NkOWVkZGM4MDg5IiwidHlwZSI6InJlZnJlc2giLCJzdWIiOjEsIm5iZiI6MTc1NDkxNzI5OSwiZXhwIjoxNzU3NTA5Mjk5fQ.fq5bmEBwrYYsEzSmozjuhI4ugRDJmv0r-AiL8Dc-mQg",
+    "isAuthenticated": true
+  },
+  "version": 0
+}

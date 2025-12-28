@@ -1,0 +1,174 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { authAPI } from '../api/authAPI';
+import toast from 'react-hot-toast';
+
+export const useAuthStore = create(
+  persist(
+    (set, get) => ({
+      user: null,
+      token: null,
+      isLoading: false,
+      isAuthenticated: false,
+
+      // Login action
+      login: async (credentials) => {
+        set({ isLoading: true });
+        try {
+          const response = await authAPI.login(credentials);
+          const { user, access_token } = response.data;
+          
+          set({
+            user,
+            token: access_token,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+          
+          // Set default authorization header
+          authAPI.setAuthHeader(access_token);
+          
+          toast.success('Login successful!');
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          console.error('Login error:', error.response?.data || error);
+          const message = error.response?.data?.error || 'Login failed';
+          toast.error(message);
+          return { success: false, error: message };
+        }
+      },
+
+      // Register action with better error handling
+      register: async (userData) => {
+        set({ isLoading: true });
+        try {
+          console.log('Attempting registration with:', userData);
+          const response = await authAPI.register(userData);
+          const { user, access_token } = response.data;
+          
+          set({
+            user,
+            token: access_token,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+          
+          authAPI.setAuthHeader(access_token);
+          toast.success('Registration successful!');
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          console.error('Registration error:', error.response?.data || error);
+          console.error('Full error object:', error);
+          
+          // Check for specific error types
+          if (error.response?.status === 400) {
+            const message = error.response.data.error || 'Invalid registration data';
+            toast.error(message);
+            return { success: false, error: message };
+          } else if (error.response?.status === 500) {
+            toast.error('Server error. Please try again later.');
+            return { success: false, error: 'Server error' };
+          } else if (!error.response) {
+            toast.error('Cannot connect to server. Is the backend running?');
+            return { success: false, error: 'Connection error' };
+          }
+          
+          const message = error.response?.data?.error || 'Registration failed';
+          toast.error(message);
+          return { success: false, error: message };
+        }
+      },
+
+      // Logout action
+      logout: () => {
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        });
+        authAPI.clearAuthHeader();
+        toast.success('Logged out successfully');
+      },
+
+      // Check if user is authenticated on app start
+      checkAuth: async () => {
+        const { token } = get();
+        if (!token) {
+          set({ isLoading: false });
+          return;
+        }
+
+        set({ isLoading: true });
+        try {
+          authAPI.setAuthHeader(token);
+          const response = await authAPI.getProfile();
+          set({
+            user: response.data.user,
+            isAuthenticated: true,
+            isLoading: false,
+          });
+        } catch (error) {
+          // Token is invalid, clear auth state
+          set({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+          authAPI.clearAuthHeader();
+        }
+      },
+
+      // Update profile
+      updateProfile: async (profileData) => {
+        set({ isLoading: true });
+        try {
+          const response = await authAPI.updateProfile(profileData);
+          set({
+            user: response.data.user,
+            isLoading: false,
+          });
+          toast.success('Profile updated successfully!');
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          const message = error.response?.data?.error || 'Failed to update profile';
+          toast.error(message);
+          return { success: false, error: message };
+        }
+      },
+
+      // Change password
+      changePassword: async (passwordData) => {
+        set({ isLoading: true });
+        try {
+          await authAPI.changePassword(passwordData);
+          set({ isLoading: false });
+          toast.success('Password changed successfully!');
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          const message = error.response?.data?.error || 'Failed to change password';
+          toast.error(message);
+          return { success: false, error: message };
+        }
+      },
+
+      // Helper to check if user is admin
+      isAdmin: () => {
+        const { user } = get();
+        return user?.role === 'admin';
+      },
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
+    }
+  )
+);
